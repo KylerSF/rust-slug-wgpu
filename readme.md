@@ -53,9 +53,11 @@ cp ./build/rust_slug_bg.wasm ../build/
 2. Build typescript source
 
 ```
-npm install
-npx rollup --config rollup.config.mjs --watch
+bun install
+bun run build
 ```
+
+Use `bun run watch` to rebuild when TypeScript files change, and `bun run typecheck` to check types. Rebuilding the Rust WASM first generates the TypeScript bindings needed for type checking.
 
 3. Start the local server
 

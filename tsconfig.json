@@ -4,7 +4,9 @@
     "module": "esnext",
     "strict": true,
     "esModuleInterop": true,
+    "lib": ["es2021", "dom", "esnext.disposable"],
     "types": ["@webgpu/types"],
+    "skipLibCheck": true,
     "removeComments": true,
   },
   "include": [
