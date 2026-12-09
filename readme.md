@@ -36,32 +36,42 @@ The WebGPU renderer uses storage buffers for font data and applies half-pixel dy
 
 ## Running it locally
 
-Because the wasm binaries and assets are included in the repo, the first two steps are optional.
+Run these commands from the repository root. To run the bundled demo, skip directly to starting the local server.
 
-1. Build the rust wasm binary
+### Build the Rust WebAssembly module
 
+Install the Rust target and the version of the wasm-bindgen CLI that matches the crate Cargo resolved. Repeat the CLI installation when the project's wasm-bindgen version changes.
+
+```sh
+rustup target add wasm32-unknown-unknown
+bindgen_version=$(cargo tree -p rust-slug -i wasm-bindgen --depth 0 --target wasm32-unknown-unknown | awk '{sub(/^v/, "", $2); print $2}')
+cargo install --locked wasm-bindgen-cli --version "=$bindgen_version"
 ```
-cd rust-slug
-wasm-pack build --out-dir ./build --target web
-cp ./build/rust_slug.js ../build/
-cp ./build/rust_slug_bg.wasm ../build/
+
+Compile the module, generate the browser bindings and TypeScript declarations, then copy the two runtime files into the directory served by the demo. The TypeScript source imports its declarations from `rust-slug/build/`. [wasm-bindgen CLI guide](https://wasm-bindgen.github.io/wasm-bindgen/reference/cli.html)
+
+```sh
+cargo build --release -p rust-slug --target wasm32-unknown-unknown
+wasm-bindgen --target web --out-dir rust-slug/build target/wasm32-unknown-unknown/release/rust_slug.wasm
+cp rust-slug/build/rust_slug.js rust-slug/build/rust_slug_bg.wasm build/
 ```
 
-2. Build typescript source
+### Build the TypeScript source
 
-```
+```sh
 bun install
 bun run build
 ```
 
-Use `bun run watch` to rebuild when TypeScript files change, and `bun run typecheck` to check types. Rebuilding the Rust WASM first generates the TypeScript bindings needed for type checking.
+Use `bun run watch` to rebuild when TypeScript files change. After generating the Rust bindings, use `bun run typecheck` to check types.
 
-3. Start the local server
+### Start the local server
 
-```
+```sh
 cargo run --release -p local-server
 ```
 
+Open [the local demo](http://localhost:8001/).
 
 ### Acknowledgements
 Thanks to Eric Lengyel for creating the Slug algorithm and releasing it into the public domain.
