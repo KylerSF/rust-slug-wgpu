@@ -38,7 +38,7 @@ impl AABB {
     }
 }
 
-/// i16 is usefull to store Em-Space coordinates
+/// i16 is useful for storing em-space coordinates
 #[repr(C)]
 #[derive(Default, Copy, Clone, Debug)]
 pub struct AABBi16 {

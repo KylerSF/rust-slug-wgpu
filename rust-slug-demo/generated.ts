@@ -1,16 +1,16 @@
 /**
-This code was generated using a LLM. Here's the prompt:
+This code was generated using an LLM. Here's the prompt:
 
-Generate a typescript wrapper for the following rust source:
+Generate a TypeScript wrapper for the following Rust source:
 
 * Use upper camel case for `MessageType` enum
 * Use snake case for the fields of the message data
 * Each message type should be a thin wrapper over a DataView using "get" to fetch the field data
 * The message struct must have a "get" function for each message data type
 * Generate a function `read_output_messages(memory: ArrayBuffer, index_ptr: number): Message[]` that reads messages from the index struct at `index_ptr` in `memory`
-* Generate a function `read_vertices(memory: ArrayBuffer, index_ptr: number, data_ptr: number, data_size: number): Uint8Array` that return a view over the vertex data in the index struct
-* Generate a function `read_indices(memory: ArrayBuffer, index_ptr: number, data_ptr: number, data_size: number): Uint8Array` that return a view over the index data  in the index struct
-* Generate a function `read_font_data(memory: ArrayBuffer, index_ptr: number, data_ptr: number, data_size: number): Uint8Array` that return a view over the font data  in the index struct
+* Generate a function `read_vertices(memory: ArrayBuffer, index_ptr: number, data_ptr: number, data_size: number): Uint8Array` that returns a view over the vertex data in the index struct
+* Generate a function `read_indices(memory: ArrayBuffer, index_ptr: number, data_ptr: number, data_size: number): Uint8Array` that returns a view over the index data in the index struct
+* Generate a function `read_font_data(memory: ArrayBuffer, index_ptr: number, data_ptr: number, data_size: number): Uint8Array` that returns a view over the font data in the index struct
 
 ```rust
 [source code of shared.rs]

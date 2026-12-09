@@ -103,13 +103,13 @@ impl RustSlugDemo {
     }
 
     fn render_text(&mut self) {
-        // Realistically, you could just stream the vertices, however no CPU deserves the torture of rasterizing the bee movie script every frame.
+        // Realistically, you could just stream the vertices, however no CPU deserves being tortured by rasterizing the Bee Movie script every frame.
         let update_text = self.text.iter().any(|t| t.update );
         if !update_text {
             return;
         }
 
-        // Tell typescript to invalidate all text instances
+        // Tell TypeScript to invalidate all text instances
         self.output.messages.push(Message { 
             ty: MessageType::InvalidateText,
             data: MessageData { none: () }

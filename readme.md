@@ -8,10 +8,7 @@ A demo showing a WebGPU implementation of the Slug algorithm, originally created
 
 This is a demo, not a rust "crate". The code is not production ready. The preprocessing logic is in `slug.rs`, feel free to build from it.
 
-There are two things that differ from the reference implementation:
-
-* The original HLSL shader uses textures to share the font data with the shader, my version uses storage buffers.
-* I did not port the dynamic dilation in the vertex shader
+The WebGPU renderer uses storage buffers for font data and applies half-pixel dynamic dilation for the demo’s orthographic camera.
 
 ## Demo Controls
 

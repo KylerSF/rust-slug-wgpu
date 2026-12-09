@@ -77,7 +77,7 @@ impl Debug for QuadCurveRanges {
 }
 
 /// A packed range. Storing the count in the high 8 bits and the base offset in the low 24 bits
-/// Used to store the curves offsets for a specific band in [SlugGlyph]
+/// Used to store the curve offsets for a specific band in [SlugGlyph]
 #[derive(Default, Copy, Clone)]
 struct PackedRange {
     raw: u32
@@ -133,10 +133,12 @@ pub struct SlugStringGlyph {
 /// A processed slug string
 #[derive(Default, Debug)]
 pub struct SlugString {
-    /// Total width of the string in pixel
+    /// Total width of the string in pixels
     pub width: f32,
     /// Total height of the string in pixels
     pub height: f32,
+    /// Font units per layout unit at this string's font size.
+    pub font_units_per_layout_unit: f32,
     /// Preprocessed glyph
     pub glyphs: Vec<SlugStringGlyph>
 }
@@ -165,6 +167,7 @@ impl SlugString {
             ((high as u16 as u32) << 16) | (low as u16 as u32)
         }
 
+        let corner_scale = self.font_units_per_layout_unit;
         let color = color.splat();
         let mut base_vertex = vertices.len() as u32;
 
@@ -179,10 +182,10 @@ impl SlugString {
             let [xmin_em, ymin_em, xmax_em, ymax_em] = glyph.em_positions.splat();
 
             vertices.extend_from_slice(&[
-                Vertex { pos: [x+xmin, y+ymax, -1.0, -1.0], data: [pack_i16(xmin_em, ymin_em), glyph.glyph_index], color },
-                Vertex { pos: [x+xmax, y+ymax,  1.0, -1.0], data: [pack_i16(xmax_em, ymin_em), glyph.glyph_index], color },
-                Vertex { pos: [x+xmin, y+ymin, -1.0,  1.0], data: [pack_i16(xmin_em, ymax_em), glyph.glyph_index], color },
-                Vertex { pos: [x+xmax, y+ymin,  1.0,  1.0], data: [pack_i16(xmax_em, ymax_em), glyph.glyph_index], color }
+                Vertex { pos: [x+xmin, y+ymax, -corner_scale, -corner_scale], data: [pack_i16(xmin_em, ymin_em), glyph.glyph_index], color },
+                Vertex { pos: [x+xmax, y+ymax,  corner_scale, -corner_scale], data: [pack_i16(xmax_em, ymin_em), glyph.glyph_index], color },
+                Vertex { pos: [x+xmin, y+ymin, -corner_scale,  corner_scale], data: [pack_i16(xmin_em, ymax_em), glyph.glyph_index], color },
+                Vertex { pos: [x+xmax, y+ymin,  corner_scale,  corner_scale], data: [pack_i16(xmax_em, ymax_em), glyph.glyph_index], color }
             ]);
         }
     }
@@ -375,7 +378,7 @@ impl<'a> SlugAtlasBuilder<'a> {
             self.data.glyphs_curves_indices.push(0);
         }
 
-        // Tightly pack the curves indices in the slug data
+        // Tightly pack the curve indices in the slug data
         hband_count = [0u16; BAND_COUNT];
         vband_count = [0u16; BAND_COUNT];
         for curve_index in curve_start..curve_end {
@@ -401,7 +404,7 @@ impl<'a> SlugAtlasBuilder<'a> {
             }
         }
 
-        // Sort curves indices by x coordinates for horizontal bands and y coordinates for vertical bands
+        // Sort curve indices by x coordinates for horizontal bands and y coordinates for vertical bands
         // sort_unstable_by sorts by ascending order, but the curves must be sorted in descending order, so the Greater/Less is inverted
         for &offsets_range in current_glyph.horizontal_bands.iter() {
             let [start, end] = offsets_range.as_range();
@@ -436,7 +439,7 @@ impl<'a> SlugAtlasBuilder<'a> {
         }
     }
 
-    // Adds glyph from face into the slug atlas. Panics if the glyph already exist
+    // Adds glyph from face into the slug atlas. Panics if the glyph already exists
     fn build_glyph(&mut self, glyph_id: u32) -> Option<(usize, SlugGlyph)> {
         assert!(!self.data.has_glyph(glyph_id), "Glyph is already in the atlas!");
         
@@ -459,7 +462,7 @@ pub struct SlugAtlas {
     curves: Vec<QuadCurve>,
     /// Regrouped glyph curve index for the glyph bands
     glyphs_curves_indices: Vec<u32>,
-    /// A list of processed glyph
+    /// A list of processed glyphs
     glyphs: Vec<SlugGlyph>,
     /// Reusable buffer when processing text
     text_buffer: Option<UnicodeBuffer>,
@@ -627,6 +630,7 @@ impl SlugAtlas {
         let string = SlugString {
             width,
             height,
+            font_units_per_layout_unit: if scale > 0.0 { scale.recip() } else { 0.0 },
             glyphs,
         };
 

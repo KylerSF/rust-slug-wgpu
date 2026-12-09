@@ -113,6 +113,8 @@ function computeMvp(user_state: DemoUserState, out: Float32Array) {
 function updateMvp(demo: Demo) {
   const rc = demo.resources;
   computeMvp(demo.user_state, rc.globals);
+  // The WGSL mat3 occupies three padded columns (12 floats).
+  rc.globals[12] = 0.5 / demo.user_state.zoom;
   demo.device.queue.writeBuffer(rc.uniforms, rc.uniforms_mvp_offset, rc.globals.buffer, 0, rc.globals.byteLength);
 }
 
@@ -321,7 +323,7 @@ function run(demo: Demo) {
 //
 
 async function initGpuResources(device: GPUDevice, target_format: GPUTextureFormat): Promise<GpuResources> {
-  const vertex_buffer_total_size = 1024 * 1024 * 10; // 10 MB is enough to fit the whole (rasterized) bee movie script
+  const vertex_buffer_total_size = 1024 * 1024 * 10; // 10 MB is enough to fit the whole (rasterized) Bee Movie script
   const vertex = device.createBuffer({
     size: vertex_buffer_total_size,
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST,
@@ -347,7 +349,7 @@ async function initGpuResources(device: GPUDevice, target_format: GPUTextureForm
   const font_group_layout = device.createBindGroupLayout({
     entries: [
       { binding: 0, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "read-only-storage" } }, // Curves
-      { binding: 1, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "read-only-storage" } }, // Curves indices
+      { binding: 1, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "read-only-storage" } }, // Curve indices
       { binding: 2, visibility: GPUShaderStage.FRAGMENT, buffer: { type: "read-only-storage" } }, // Font glyph
     ],
   });
@@ -370,7 +372,7 @@ async function initGpuResources(device: GPUDevice, target_format: GPUTextureForm
         {
           arrayStride: 28,
           attributes: [
-            { shaderLocation: 0, offset: 0, format: "float32x4" }, // position & normals
+            { shaderLocation: 0, offset: 0, format: "float32x4" }, // layout position and signed font units per layout unit
             { shaderLocation: 1, offset: 16, format: "uint32x2" }, // packed glyph data
             { shaderLocation: 2, offset: 24, format: "unorm8x4" }, // color
           ],
@@ -414,7 +416,7 @@ async function initGpuResources(device: GPUDevice, target_format: GPUTextureForm
     font_group_layout,
 
     // (adapter.limits.minStorageBufferOffsetAlignment cannot be trusted)
-    // My firefox reports 32, but then crashes telling the actual min offset alignment is 256.
+    // My Firefox reports 32, but then crashes telling the actual min offset alignment is 256.
     min_storage_buffer_offset_alignment: 256, 
   };
 }
@@ -585,7 +587,7 @@ async function initial_user_state() {
     ],
     fonts: [],
     default_font: 0,
-    animate: true,  // Gently scroll up the text, turns to false if the use interacts with the mouse controls
+    animate: true,  // Gently scroll up the text, turns to false if the user interacts with the mouse controls
   };
 }
 
@@ -613,10 +615,10 @@ async function init() {
     last_text_processing_time: 0
   }
 
-  // Gpu resources
+  // GPU resources
   const resources = await initGpuResources(device, format);
 
-  // Rust wasm app
+  // Rust WASM app
   const initial_assets = { 
     fonts: [
       { name: "OpenSans", path: "opensans.ttf" },

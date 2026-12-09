@@ -1,5 +1,5 @@
-//! Data type shared between the rust WASM binary and javascript
-//! All offsets/size in this file are in bytes
+//! Data types shared between the Rust WASM binary and JavaScript
+//! All offsets and sizes in this file are in bytes
 
 #[derive(Copy, Clone)]
 #[repr(u32)]
@@ -79,7 +79,7 @@ pub struct Message {
     pub data: MessageData
 }
 
-/// Pointer size in wasm are 32 bit by default so the fields will be correctly aligned
+/// Pointers in WASM are 32 bits by default so the fields will be correctly aligned
 #[repr(C)]
 #[derive(Default)]
 pub struct OutputIndex {

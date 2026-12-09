@@ -138,6 +138,7 @@ function computeMvp(user_state, out) {
 function updateMvp(demo) {
   const rc = demo.resources;
   computeMvp(demo.user_state, rc.globals);
+  rc.globals[12] = 0.5 / demo.user_state.zoom;
   demo.device.queue.writeBuffer(rc.uniforms, rc.uniforms_mvp_offset, rc.globals.buffer, 0, rc.globals.byteLength);
 }
 function updateTextInstanceFonts(demo) {
